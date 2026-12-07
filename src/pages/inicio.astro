@@ -4,32 +4,62 @@ import Layout from "../layouts/Layout.astro";
 
 <Layout>
   <header class="mb-6">
-    <h1 class="text-[1.65rem] font-extrabold tracking-tight text-slate-900 sm:text-3xl">Inicio</h1>
-    <p class="mt-1.5 text-sm leading-relaxed text-slate-500">Resumen operativo del sistema.</p>
+    <h1 class="text-[1.65rem] font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+      Inicio
+    </h1>
+    <p class="mt-1.5 text-sm leading-relaxed text-slate-500">
+      Resumen operativo del sistema.
+    </p>
   </header>
 
   <!-- Fila superior: bienvenida + accesos rápidos -->
   <div class="grid gap-6 lg:grid-cols-[2fr_1fr]">
     <!-- Vista general (solo administración) -->
-    <section class="admin-only rounded-2xl bg-slate-900 p-6 text-white shadow-[0_12px_32px_-16px_rgba(15,23,42,0.5)] sm:p-8" aria-labelledby="hero-title">
-      <h2 id="hero-title" class="text-2xl font-extrabold tracking-tight text-slate-50">Panel central de control</h2>
+    <section
+      class="admin-only rounded-2xl bg-slate-900 p-6 text-white shadow-[0_12px_32px_-16px_rgba(15,23,42,0.5)] sm:p-8"
+      aria-labelledby="hero-title"
+    >
+      <h2
+        id="hero-title"
+        class="text-2xl font-extrabold tracking-tight text-slate-50"
+      >
+        Panel central de control
+      </h2>
       <p class="mt-2.5 max-w-xl text-sm leading-relaxed text-slate-400">
-        Revisa el estado operativo global del sistema, supervisa el flujo de evaluaciones y controla la actividad general de la plataforma.
+        Revisa el estado operativo global del sistema, supervisa el flujo de
+        evaluaciones y controla la actividad general de la plataforma.
       </p>
 
       <dl class="mt-7 grid grid-cols-1 divide-y divide-white/10 border-t border-white/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <div class="py-4 sm:px-5 sm:py-5 sm:first:pl-0">
-          <dt class="text-[13px] font-medium text-slate-400">Sesiones registradas</dt>
-          <dd id="stat-sessions" class="mt-1 text-3xl font-extrabold tabular-nums text-slate-50">—</dd>
+          <dt class="text-[13px] font-medium text-slate-400">
+            Sesiones registradas
+          </dt>
+          <dd
+            id="stat-sessions"
+            class="mt-1 text-3xl font-extrabold tabular-nums text-slate-50"
+          >
+            —
+          </dd>
         </div>
         <div class="py-4 sm:px-5 sm:py-5">
-          <dt class="text-[13px] font-medium text-slate-400">Atletas evaluados</dt>
-          <dd id="stat-athletes" class="mt-1 text-3xl font-extrabold tabular-nums text-slate-50">—</dd>
+          <dt class="text-[13px] font-medium text-slate-400">
+            Atletas evaluados
+          </dt>
+          <dd
+            id="stat-athletes"
+            class="mt-1 text-3xl font-extrabold tabular-nums text-slate-50"
+          >
+            —
+          </dd>
         </div>
         <div class="py-4 sm:px-5 sm:py-5 sm:last:pr-0">
           <dt class="text-[13px] font-medium text-slate-400">Estado de S3</dt>
           <dd class="mt-2.5 inline-flex items-center gap-2 text-base font-semibold text-emerald-400">
-            <span class="size-2 rounded-full bg-emerald-400 ring-4 ring-emerald-400/20" aria-hidden="true"></span>
+            <span
+              class="size-2 rounded-full bg-emerald-400 ring-4 ring-emerald-400/20"
+              aria-hidden="true"
+            ></span>
             Conectado
           </dd>
         </div>
@@ -37,10 +67,20 @@ import Layout from "../layouts/Layout.astro";
     </section>
 
     <!-- Bienvenida para especialistas (se oculta si el usuario es admin) -->
-    <section id="specialist-welcome" class="flex flex-col justify-center rounded-2xl bg-slate-900 p-6 text-white shadow-[0_12px_32px_-16px_rgba(15,23,42,0.5)] sm:p-8" aria-labelledby="welcome-title">
-      <h2 id="welcome-title" class="text-2xl font-extrabold tracking-tight text-slate-50">¡Bienvenido a SportMind!</h2>
+    <section
+      id="specialist-welcome"
+      class="flex flex-col justify-center rounded-2xl bg-slate-900 p-6 text-white shadow-[0_12px_32px_-16px_rgba(15,23,42,0.5)] sm:p-8"
+      aria-labelledby="welcome-title"
+    >
+      <h2
+        id="welcome-title"
+        class="text-2xl font-extrabold tracking-tight text-slate-50"
+      >
+        ¡Bienvenido a SportMind!
+      </h2>
       <p class="mt-2.5 text-sm leading-relaxed text-slate-400">
-        Accede rápidamente a las evaluaciones de tus atletas y consulta métricas en tiempo real.
+        Accede rápidamente a las evaluaciones de tus atletas y consulta métricas
+        en tiempo real.
       </p>
       <a
         href="/dashboard"
@@ -48,87 +88,240 @@ import Layout from "../layouts/Layout.astro";
       >
         Ir a evaluaciones
         <svg viewBox="0 0 20 20" fill="none" class="size-4" aria-hidden="true">
-          <path d="M8 5l5 5-5 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+          <path
+            d="M8 5l5 5-5 5"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
         </svg>
       </a>
     </section>
 
     <!-- Accesos rápidos -->
-    <section class="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm" aria-labelledby="quick-title">
-      <h3 id="quick-title" class="text-base font-extrabold tracking-tight text-slate-900">Accesos rápidos</h3>
-      <p class="mt-1 text-sm text-slate-500">Atajos para las tareas más frecuentes.</p>
+    <section
+      class="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+      aria-labelledby="quick-title"
+    >
+      <h3
+        id="quick-title"
+        class="text-base font-extrabold tracking-tight text-slate-900"
+      >
+        Accesos rápidos
+      </h3>
+      <p class="mt-1 text-sm text-slate-500">
+        Atajos para las tareas más frecuentes.
+      </p>
 
       <ul class="mt-4 flex flex-col gap-2">
         <li>
-          <a href="/dashboard" class="group flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+          <a
+            href="/dashboard"
+            class="group flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          >
             <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-slate-500 ring-1 ring-slate-200 transition-colors group-hover:text-blue-600 group-hover:ring-blue-200">
-              <svg viewBox="0 0 20 20" fill="none" class="size-5" aria-hidden="true">
-                <path d="M4 16V9m6 7V4m6 12v-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              <svg
+                viewBox="0 0 20 20"
+                fill="none"
+                class="size-5"
+                aria-hidden="true"
+              >
+                <path
+                  d="M4 16V9m6 7V4m6 12v-5"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
               </svg>
             </span>
             <span class="flex-1">Ver evaluaciones y métricas</span>
-            <svg viewBox="0 0 20 20" fill="none" class="size-4 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-600" aria-hidden="true">
-              <path d="M8 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <svg
+              viewBox="0 0 20 20"
+              fill="none"
+              class="size-4 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-600"
+              aria-hidden="true"
+            >
+              <path
+                d="M8 5l5 5-5 5"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
             </svg>
           </a>
         </li>
         <li>
-          <a href="/ajustes" class="group flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+          <a
+            href="/ajustes"
+            class="group flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          >
             <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-slate-500 ring-1 ring-slate-200 transition-colors group-hover:text-blue-600 group-hover:ring-blue-200">
-              <svg viewBox="0 0 20 20" fill="none" class="size-5" aria-hidden="true">
-                <path d="M3 6h8m4 0h2M3 14h2m4 0h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-                <circle cx="13" cy="6" r="2" stroke="currentColor" stroke-width="1.8" />
-                <circle cx="7" cy="14" r="2" stroke="currentColor" stroke-width="1.8" />
+              <svg
+                viewBox="0 0 20 20"
+                fill="none"
+                class="size-5"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3 6h8m4 0h2M3 14h2m4 0h8"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+                <circle
+                  cx="13"
+                  cy="6"
+                  r="2"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                />
+                <circle
+                  cx="7"
+                  cy="14"
+                  r="2"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                />
               </svg>
             </span>
             <span class="flex-1">Ajustes de cuenta</span>
-            <svg viewBox="0 0 20 20" fill="none" class="size-4 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-600" aria-hidden="true">
-              <path d="M8 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <svg
+              viewBox="0 0 20 20"
+              fill="none"
+              class="size-4 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-600"
+              aria-hidden="true"
+            >
+              <path
+                d="M8 5l5 5-5 5"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
             </svg>
           </a>
         </li>
         <li class="admin-only">
-          <a href="/especialista/crear" class="group flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+          <a
+            href="/especialista/crear"
+            class="group flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          >
             <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-slate-500 ring-1 ring-slate-200 transition-colors group-hover:text-blue-600 group-hover:ring-blue-200">
-              <svg viewBox="0 0 20 20" fill="none" class="size-5" aria-hidden="true">
-                <circle cx="8" cy="7" r="3" stroke="currentColor" stroke-width="1.8" />
-                <path d="M2.5 17c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5M16 6v5M13.5 8.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              <svg
+                viewBox="0 0 20 20"
+                fill="none"
+                class="size-5"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="8"
+                  cy="7"
+                  r="3"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                />
+                <path
+                  d="M2.5 17c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5M16 6v5M13.5 8.5h5"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
               </svg>
             </span>
             <span class="flex-1">Crear nuevo profesional</span>
-            <svg viewBox="0 0 20 20" fill="none" class="size-4 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-600" aria-hidden="true">
-              <path d="M8 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <svg
+              viewBox="0 0 20 20"
+              fill="none"
+              class="size-4 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-600"
+              aria-hidden="true"
+            >
+              <path
+                d="M8 5l5 5-5 5"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
             </svg>
           </a>
         </li>
         <li class="admin-only">
-          <a href="/logs" class="group flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+          <a
+            href="/logs"
+            class="group flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          >
             <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-slate-500 ring-1 ring-slate-200 transition-colors group-hover:text-blue-600 group-hover:ring-blue-200">
-              <svg viewBox="0 0 20 20" fill="none" class="size-5" aria-hidden="true">
-                <rect x="4.5" y="4" width="11" height="13" rx="2" stroke="currentColor" stroke-width="1.8" />
-                <path d="M8 4V3h4v1M7.5 9h5M7.5 12.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              <svg
+                viewBox="0 0 20 20"
+                fill="none"
+                class="size-5"
+                aria-hidden="true"
+              >
+                <rect
+                  x="4.5"
+                  y="4"
+                  width="11"
+                  height="13"
+                  rx="2"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                />
+                <path
+                  d="M8 4V3h4v1M7.5 9h5M7.5 12.5h5"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
               </svg>
             </span>
             <span class="flex-1">Consultar auditoría</span>
-            <svg viewBox="0 0 20 20" fill="none" class="size-4 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-600" aria-hidden="true">
-              <path d="M8 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <svg
+              viewBox="0 0 20 20"
+              fill="none"
+              class="size-4 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-600"
+              aria-hidden="true"
+            >
+              <path
+                d="M8 5l5 5-5 5"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
             </svg>
           </a>
         </li>
       </ul>
 
-      <p class="mt-auto pt-5 text-right text-xs text-slate-400">SportMind v0.0.6</p>
+      <p class="mt-auto pt-5 text-right text-xs text-slate-400">
+        SportMind v0.1.3
+      </p>
     </section>
   </div>
 
   <!-- Actividad reciente (solo administración) -->
-  <section class="admin-only mt-6 rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="activity-title">
+  <section
+    class="admin-only mt-6 rounded-2xl border border-slate-200 bg-white shadow-sm"
+    aria-labelledby="activity-title"
+  >
     <div class="flex items-start justify-between gap-4 px-6 pt-6">
       <div>
-        <h3 id="activity-title" class="text-base font-extrabold tracking-tight text-slate-900">Actividad reciente</h3>
-        <p class="mt-1 text-sm text-slate-500">Últimos eventos registrados por el sistema.</p>
+        <h3
+          id="activity-title"
+          class="text-base font-extrabold tracking-tight text-slate-900"
+        >
+          Actividad reciente
+        </h3>
+        <p class="mt-1 text-sm text-slate-500">
+          Últimos eventos registrados por el sistema.
+        </p>
       </div>
-      <a href="/logs" class="shrink-0 rounded-lg px-2.5 py-1.5 text-[13px] font-semibold text-blue-600 transition-colors hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+      <a
+        href="/logs"
+        class="shrink-0 rounded-lg px-2.5 py-1.5 text-[13px] font-semibold text-blue-600 transition-colors hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+      >
         Ver todo
       </a>
     </div>
@@ -138,15 +331,25 @@ import Layout from "../layouts/Layout.astro";
         <caption class="sr-only">Últimos eventos registrados</caption>
         <thead class="bg-slate-50">
           <tr class="border-y border-slate-200 text-left text-[13px] font-semibold text-slate-500">
-            <th scope="col" class="whitespace-nowrap px-6 py-3">Fecha y hora</th>
-            <th scope="col" class="whitespace-nowrap px-6 py-3">Usuario</th>
-            <th scope="col" class="whitespace-nowrap px-6 py-3">Acción</th>
-            <th scope="col" class="whitespace-nowrap px-6 py-3">Resultado</th>
+            <th scope="col" class="whitespace-nowrap px-6 py-3">
+              Fecha y hora
+            </th>
+            <th scope="col" class="whitespace-nowrap px-6 py-3">
+              Usuario
+            </th>
+            <th scope="col" class="whitespace-nowrap px-6 py-3">
+              Acción
+            </th>
+            <th scope="col" class="whitespace-nowrap px-6 py-3">
+              Resultado
+            </th>
           </tr>
         </thead>
         <tbody id="activity-body" class="divide-y divide-slate-100">
           <tr>
-            <td colspan="4" class="px-6 py-10 text-center text-slate-500">Cargando actividad…</td>
+            <td colspan="4" class="px-6 py-10 text-center text-slate-500">
+              Cargando actividad…
+            </td>
           </tr>
         </tbody>
       </table>
@@ -158,8 +361,16 @@ import Layout from "../layouts/Layout.astro";
     import { LOGS_API_URL } from "../services/loggerservice";
 
     const escapeHtml = (value: unknown) =>
-      String(value ?? "").replace(/[&<>"']/g, (c) =>
-        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string)
+      String(value ?? "").replace(
+        /[&<>"']/g,
+        (c) =>
+          ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          })[c] as string,
       );
 
     // Oculta la tarjeta de bienvenida si el usuario es administrador
@@ -186,12 +397,16 @@ import Layout from "../layouts/Layout.astro";
         const statAthletes = document.getElementById("stat-athletes");
         const fmt = new Intl.NumberFormat("es-CL");
 
-        if (statSessions) statSessions.textContent = fmt.format(sessions.length);
+        if (statSessions)
+          statSessions.textContent = fmt.format(sessions.length);
 
         const uniqueAthletes = new Set(
-          sessions.map((s) => (s.data.playerName || "").toLowerCase().trim()).filter(Boolean)
+          sessions
+            .map((s) => (s.data.playerName || "").toLowerCase().trim())
+            .filter(Boolean),
         );
-        if (statAthletes) statAthletes.textContent = fmt.format(uniqueAthletes.size);
+        if (statAthletes)
+          statAthletes.textContent = fmt.format(uniqueAthletes.size);
       } catch (e) {
         console.error("Error al cargar estadísticas de inicio:", e);
       }
@@ -208,13 +423,14 @@ import Layout from "../layouts/Layout.astro";
         return;
       }
       const ultimosLogs = logs.slice(-5).reverse();
-      activityBody.innerHTML = ultimosLogs.map((log: string) => {
-        const match = log.match(/\[(.*?)\]\s*\[(.*?)\]\s*\[(.*?)\]:\s*(.*)/);
-        const fecha = escapeHtml(match ? match[1] : "Reciente");
-        const usuario = escapeHtml(match ? match[3] : "Sistema");
-        const accion = escapeHtml(match ? match[4] : log);
+      activityBody.innerHTML = ultimosLogs
+        .map((log: string) => {
+          const match = log.match(/\[(.*?)\]\s*\[(.*?)\]\s*\[(.*?)\]:\s*(.*)/);
+          const fecha = escapeHtml(match ? match[1] : "Reciente");
+          const usuario = escapeHtml(match ? match[3] : "Sistema");
+          const accion = escapeHtml(match ? match[4] : log);
 
-        return `
+          return `
           <tr class="transition-colors hover:bg-slate-50/70">
             <td class="whitespace-nowrap px-6 py-3.5 tabular-nums text-slate-500">${fecha}</td>
             <td class="px-6 py-3.5 font-semibold text-slate-900">${usuario}</td>
@@ -228,13 +444,16 @@ import Layout from "../layouts/Layout.astro";
               </span>
             </td>
           </tr>`;
-      }).join("");
+        })
+        .join("");
     }
 
     async function initRecentActivity() {
       // 1. Mostrar de inmediato respaldo local si existe
       try {
-        const localLogs = JSON.parse(localStorage.getItem("sportmind_logs") || "[]");
+        const localLogs = JSON.parse(
+          localStorage.getItem("sportmind_logs") || "[]",
+        );
         if (localLogs.length > 0) renderActivityRows(localLogs);
       } catch (_) {}
 
@@ -253,7 +472,9 @@ import Layout from "../layouts/Layout.astro";
         // Si no hay datos locales ni de red, mostrar aviso
         const activityBody = document.getElementById("activity-body");
         if (activityBody && activityBody.children.length === 0) {
-          activityBody.innerHTML = messageRow("Aún no hay actividad registrada.");
+          activityBody.innerHTML = messageRow(
+            "Aún no hay actividad registrada.",
+          );
         }
       }
     }
