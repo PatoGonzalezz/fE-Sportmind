@@ -248,6 +248,69 @@ import Layout from "../layouts/Layout.astro";
       </div>
     </details>
 
+    <!-- Filtro rápido por fecha -->
+    <div
+      class="mt-3 flex flex-wrap items-center gap-2"
+      role="group"
+      aria-label="Filtrar por fecha"
+    >
+      <span class="text-xs font-semibold text-slate-500 mr-1">Fecha:</span>
+      <button
+        type="button"
+        data-date-filter="all"
+        aria-pressed="true"
+        class="date-filter-pill cursor-pointer rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-100"
+      >
+        Todas
+      </button>
+      <button
+        type="button"
+        data-date-filter="today"
+        aria-pressed="false"
+        class="date-filter-pill cursor-pointer rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
+      >
+        Hoy
+      </button>
+      <button
+        type="button"
+        data-date-filter="yesterday"
+        aria-pressed="false"
+        class="date-filter-pill cursor-pointer rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
+      >
+        Ayer
+      </button>
+      <button
+        type="button"
+        data-date-filter="7days"
+        aria-pressed="false"
+        class="date-filter-pill cursor-pointer rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
+      >
+        Últimos 7 días
+      </button>
+
+      <div class="ml-auto flex items-center gap-1.5">
+        <label for="filter-date-exact" class="text-xs font-medium text-slate-500">Día específico:</label>
+        <input
+          type="date"
+          id="filter-date-exact"
+          aria-label="Filtrar por día específico"
+          class="cursor-pointer rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-700 transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+        />
+        <button
+          type="button"
+          id="btn-clear-date"
+          style="display:none;"
+          title="Limpiar fecha"
+          aria-label="Limpiar fecha específica"
+          class="cursor-pointer rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+        >
+          <svg viewBox="0 0 20 20" fill="none" class="size-3.5" aria-hidden="true">
+            <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
     <div
       class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4"
     >
@@ -908,6 +971,16 @@ import Layout from "../layouts/Layout.astro";
       "filter-emotion",
     ) as HTMLSelectElement;
     const sortBy = document.getElementById("sort-by") as HTMLSelectElement;
+    const filterDateExact = document.getElementById(
+      "filter-date-exact",
+    ) as HTMLInputElement;
+    const btnClearDate = document.getElementById(
+      "btn-clear-date",
+    ) as HTMLButtonElement;
+    const dateFilterPills = Array.from(
+      document.querySelectorAll<HTMLButtonElement>(".date-filter-pill"),
+    );
+    let activeDateRange: "all" | "today" | "yesterday" | "7days" | "exact" = "all";
     const viewCardsBtn = document.getElementById("view-cards-btn");
     const viewTableBtn = document.getElementById("view-table-btn");
     const viewChartsBtn = document.getElementById("view-charts-btn");
@@ -1043,6 +1116,114 @@ import Layout from "../layouts/Layout.astro";
       if (athletes) athletes.textContent = String(uniqueAthletes.size);
     }
 
+    function toLocalDateKey(dateObj: Date): string {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getSessionTimeMeta(timestamp: string) {
+      const parsed = new Date(timestamp);
+      if (Number.isNaN(parsed.getTime())) {
+        return {
+          dateKey: "sin-fecha",
+          groupLabel: "Fecha no registrada",
+          isToday: false,
+          isYesterday: false,
+          isRecent: false,
+          relativeText: "",
+        };
+      }
+
+      const now = new Date();
+      const todayKey = toLocalDateKey(now);
+      const yesterdayDate = new Date(now);
+      yesterdayDate.setDate(now.getDate() - 1);
+      const yesterdayKey = toLocalDateKey(yesterdayDate);
+      const dateKey = toLocalDateKey(parsed);
+
+      const isToday = dateKey === todayKey;
+      const isYesterday = dateKey === yesterdayKey;
+
+      const diffMs = now.getTime() - parsed.getTime();
+      const diffMins = Math.floor(diffMs / 60000);
+      const diffHours = Math.floor(diffMs / 3600000);
+      const isRecent = isToday && diffMs >= 0 && diffHours < 2;
+
+      let relativeText = "";
+      if (isToday && diffMs >= 0) {
+        if (diffMins < 1) relativeText = "Hace un momento";
+        else if (diffMins < 60) relativeText = `Hace ${diffMins} min`;
+        else relativeText = `Hace ${diffHours} h`;
+      } else if (isToday) {
+        relativeText = "Hoy";
+      } else if (isYesterday) {
+        relativeText = "Ayer";
+      }
+
+      const formattedDay = parsed.toLocaleDateString("es-CL", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: parsed.getFullYear() !== now.getFullYear() ? "numeric" : undefined,
+      });
+      const capitalizedDay =
+        formattedDay.charAt(0).toUpperCase() + formattedDay.slice(1);
+
+      let groupLabel = capitalizedDay;
+      if (isToday) groupLabel = `Hoy · ${capitalizedDay}`;
+      else if (isYesterday) groupLabel = `Ayer · ${capitalizedDay}`;
+
+      return {
+        dateKey,
+        groupLabel,
+        isToday,
+        isYesterday,
+        isRecent,
+        relativeText,
+      };
+    }
+
+    function setActiveDatePill(range: typeof activeDateRange) {
+      activeDateRange = range;
+      dateFilterPills.forEach((pill) => {
+        const isActive = pill.dataset.dateFilter === range;
+        pill.setAttribute("aria-pressed", String(isActive));
+        pill.className = isActive
+          ? "date-filter-pill cursor-pointer rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-100"
+          : "date-filter-pill cursor-pointer rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900";
+      });
+    }
+
+    function filterByDateRange(sessions: SportmindSession[]): SportmindSession[] {
+      if (activeDateRange === "all") return sessions;
+
+      const now = new Date();
+      const todayKey = toLocalDateKey(now);
+      const yesterdayDate = new Date(now);
+      yesterdayDate.setDate(now.getDate() - 1);
+      const yesterdayKey = toLocalDateKey(yesterdayDate);
+
+      const sevenDaysAgo = new Date(now);
+      sevenDaysAgo.setHours(0, 0, 0, 0);
+      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+
+      const exactVal = filterDateExact?.value || "";
+
+      return sessions.filter((s) => {
+        const d = new Date(s.timestamp);
+        if (Number.isNaN(d.getTime())) return false;
+        const key = toLocalDateKey(d);
+
+        if (activeDateRange === "today") return key === todayKey;
+        if (activeDateRange === "yesterday") return key === yesterdayKey;
+        if (activeDateRange === "7days") return d.getTime() >= sevenDaysAgo.getTime();
+        if (activeDateRange === "exact" && exactVal) return key === exactVal;
+        return true;
+      });
+    }
+
     function applyFilters() {
       const query = searchInput.value;
       const sport = filterSport.value;
@@ -1050,12 +1231,13 @@ import Layout from "../layouts/Layout.astro";
       const sort = sortBy.value as any;
 
       btnClearSearch.style.display = query.length > 0 ? "block" : "none";
-      currentFiltered = filterSportmindRecords(allSessions, {
+      const baseFiltered = filterSportmindRecords(allSessions, {
         query,
         sport,
         emotion,
         sortBy: sort,
       });
+      currentFiltered = filterByDateRange(baseFiltered);
       updateKPIs(currentFiltered);
       if (resultsCount)
         resultsCount.textContent = `Mostrando ${currentFiltered.length} de ${allSessions.length} evaluaciones`;
@@ -1090,197 +1272,297 @@ import Layout from "../layouts/Layout.astro";
       }
     }
 
+    function buildCardHtml(session: SportmindSession, index: number): string {
+      const d = session.data;
+      const em = getEmotionConfig(d.emotionalState);
+      const shootPost = getEmotionConfig(d.shootingPostEmotion);
+      const climbPost = getEmotionConfig(d.climbingPostEmotion);
+      const name = escapeHtml(formatName(d.playerName));
+      const initials = escapeHtml(getInitials(d.playerName));
+      const sport = escapeHtml(d.selectedSport || "Deporte");
+      const gender = escapeHtml(d.gender || "N/A");
+      const duration = formatDuration(d.sessionDurationSeconds);
+      const date = formatDateTime(session.timestamp);
+      const timeMeta = getSessionTimeMeta(session.timestamp);
+
+      const recencyBadge = timeMeta.isToday
+        ? `<span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-inset ring-emerald-200"><span class="size-1.5 rounded-full bg-emerald-500"></span>${timeMeta.isRecent ? "Reciente" : "Hoy"}</span>`
+        : timeMeta.isYesterday
+          ? `<span class="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">Ayer</span>`
+          : "";
+
+      const cardBorderTone = timeMeta.isToday
+        ? "border-emerald-200/90 ring-1 ring-emerald-500/10 hover:border-emerald-300"
+        : "border-slate-200 hover:border-blue-200";
+
+      const climbEasy =
+        typeof d.climbingTimeEasy === "number"
+          ? d.climbingTimeEasy.toFixed(1)
+          : "—";
+      const climbHard =
+        typeof d.climbingTimeHard === "number"
+          ? d.climbingTimeHard.toFixed(1)
+          : "—";
+      const shootingSummary =
+        typeof d.shootingScoreEasy === "number" ||
+        typeof d.shootingScoreHard === "number"
+          ? highlightChip(
+              "Tiro",
+              `${d.shootingScoreEasy ?? "—"} / ${d.shootingScoreHard ?? "—"} pts`,
+            )
+          : "";
+      const climbingSummary =
+        typeof d.climbingTimeEasy === "number" ||
+        typeof d.climbingTimeHard === "number"
+          ? highlightChip("Escalada", `${climbEasy} / ${climbHard} s`)
+          : "";
+      const hasShootingData =
+        [
+          d.shootingScoreEasy,
+          d.shootingScoreHard,
+          d.shootingRendimiento,
+          d.shootingRitmo,
+          d.shootingConfianza,
+        ].some((value) => typeof value === "number") ||
+        Boolean(d.shootingPostEmotion);
+      const hasClimbingData =
+        [
+          d.climbingTimeEasy,
+          d.climbingTimeHard,
+          d.climbingRendimiento,
+          d.climbingRitmo,
+          d.climbingConfianza,
+        ].some((value) => typeof value === "number") ||
+        Boolean(d.climbingPostEmotion);
+
+      const shootingSection = hasShootingData
+        ? `
+          <div class="metric-section rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
+            <div class="metric-section-header mb-3 flex items-center justify-between gap-2">
+              <span class="metric-section-title text-[13px] font-bold text-blue-700">Evaluación de tiro</span>
+              <span class="metric-post-badge rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 ring-1 ring-inset ring-blue-200">Post: ${shootPost.icon} ${shootPost.label}</span>
+            </div>
+            <div class="scores-row mb-3 grid grid-cols-2 gap-2">
+              <div class="score-box rounded-xl border border-slate-200 bg-white p-2.5 text-center">
+                <div class="score-label text-xs font-semibold text-slate-500">Fácil</div>
+                <div class="score-value mt-0.5 text-[22px] font-extrabold tabular-nums text-emerald-600">${d.shootingScoreEasy ?? "—"}</div>
+                <div class="score-unit text-[11px] text-slate-500">puntos</div>
+              </div>
+              <div class="score-box rounded-xl border border-slate-200 bg-white p-2.5 text-center">
+                <div class="score-label text-xs font-semibold text-slate-500">Difícil</div>
+                <div class="score-value mt-0.5 text-[22px] font-extrabold tabular-nums text-blue-600">${d.shootingScoreHard ?? "—"}</div>
+                <div class="score-unit text-[11px] text-slate-500">puntos</div>
+              </div>
+            </div>
+            ${renderMeter("Rendimiento", d.shootingRendimiento)}
+            ${renderMeter("Ritmo", d.shootingRitmo)}
+            ${renderMeter("Confianza", d.shootingConfianza)}
+          </div>`
+        : "";
+
+      const climbingSection = hasClimbingData
+        ? `
+          <div class="metric-section rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
+            <div class="metric-section-header mb-3 flex items-center justify-between gap-2">
+              <span class="metric-section-title text-[13px] font-bold text-amber-700">Muro / escalada</span>
+              <span class="metric-post-badge rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">Post: ${climbPost.icon} ${climbPost.label}</span>
+            </div>
+            <div class="scores-row mb-3 grid grid-cols-2 gap-2">
+              <div class="score-box rounded-xl border border-slate-200 bg-white p-2.5 text-center">
+                <div class="score-label text-xs font-semibold text-slate-500">T. fácil</div>
+                <div class="score-value mt-0.5 text-[22px] font-extrabold tabular-nums text-amber-600">${climbEasy}</div>
+                <div class="score-unit text-[11px] text-slate-500">segundos</div>
+              </div>
+              <div class="score-box rounded-xl border border-slate-200 bg-white p-2.5 text-center">
+                <div class="score-label text-xs font-semibold text-slate-500">T. difícil</div>
+                <div class="score-value mt-0.5 text-[22px] font-extrabold tabular-nums text-amber-700">${climbHard}</div>
+                <div class="score-unit text-[11px] text-slate-500">segundos</div>
+              </div>
+            </div>
+            ${renderMeter("Rendimiento", d.climbingRendimiento)}
+            ${renderMeter("Ritmo", d.climbingRitmo)}
+            ${renderMeter("Confianza", d.climbingConfianza)}
+          </div>`
+        : "";
+
+      return `
+      <article class="eval-card flex flex-col rounded-2xl border bg-white p-5 shadow-sm transition-colors sm:p-6 ${cardBorderTone}">
+        <div class="card-header flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+          <div class="athlete-info flex min-w-0 items-center gap-3">
+            <div class="athlete-avatar inline-flex size-12 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-base font-bold text-blue-700" aria-hidden="true">${initials}</div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="athlete-name truncate text-base font-extrabold text-slate-900">${name}</h3>
+                ${recencyBadge}
+              </div>
+              <p class="athlete-meta mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500">
+                <span class="badge-gender rounded-md bg-slate-100 px-2 py-0.5 font-semibold text-slate-600">${gender}</span>
+                ${typeof d.playerAge === "number" && Number.isFinite(d.playerAge) ? `<span>${d.playerAge} años</span>` : ""}
+                <span>${sport}</span>
+                <span title="Duración de la sesión">Duración: ${duration}</span>
+                ${timeMeta.relativeText ? `<span class="font-semibold text-slate-700" title="${date}">${timeMeta.relativeText}</span>` : ""}
+                <span class="tabular-nums">${date}</span>
+                <span class="font-mono" title="ID de sesión">ID: ${escapeHtml(formatSessionId(session.session_id))}</span>
+              </p>
+            </div>
+          </div>
+          ${emotionBadge(em)}
+        </div>
+
+        <div class="session-highlights my-4 flex flex-wrap gap-2" aria-label="Resultados registrados">
+          ${shootingSummary}${climbingSummary}
+          ${!shootingSummary && !climbingSummary ? '<span class="session-highlight rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">Sin resultados cuantitativos registrados</span>' : ""}
+        </div>
+
+        <div class="mt-auto">
+          <button type="button" class="btn-view-details inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 text-[13px] font-semibold text-blue-700 transition-colors hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2" data-session-index="${index}" aria-haspopup="dialog">
+            Ver informe detallado
+            ${ICON_CHEVRON}
+          </button>
+        </div>
+
+        <template id="session-detail-${index}">
+          <div class="card-details-content">
+            <div class="detail-layout grid items-start gap-5 min-[860px]:grid-cols-[minmax(260px,0.8fr)_minmax(0,1.7fr)]">
+              <aside class="analysis-column flex min-w-0 flex-col gap-3.5 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5" aria-label="Análisis automatizado">
+                <h3 class="analysis-heading text-[15px] font-extrabold text-slate-900">Análisis de apoyo</h3>
+                <p class="analysis-hint -mt-1.5 text-xs leading-relaxed text-slate-500">La predicción complementa la lectura profesional y no constituye un diagnóstico.</p>
+                <div class="recommendation-chip inline-flex w-fit items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-1.5 text-[13px] font-semibold text-blue-700">
+                  Recomendación registrada: <strong class="tabular-nums">${d.recomendacionFinal ?? "-"} / 10</strong>
+                </div>
+                <button type="button" class="btn-ai btn-predict-ia inline-flex h-10 w-fit cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-[13px] font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70" data-session-index="${index}">
+                  ${ICON_SPARK}
+                  Analizar sesión
+                </button>
+                <div id="ia-result-${index}" class="${IA_PANEL_BASE} ${IA_PANEL_TONE.idle}">
+                  ${iaMessage("Resultado del análisis", 'Iniciando análisis automatizado…')}
+                </div>
+              </aside>
+
+              <section class="detail-column min-w-0" aria-label="Resultados de la sesión">
+                <div class="metrics-grid grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  ${shootingSection}
+                  ${climbingSection}
+                  ${!hasShootingData && !hasClimbingData ? '<p class="details-no-data text-sm text-slate-500 sm:col-span-2">No hay métricas adicionales registradas para esta sesión.</p>' : ""}
+                </div>
+
+                <!-- Observaciones del especialista -->
+                <div class="mt-4 rounded-xl border border-slate-200 bg-white p-4">
+                  <h3 class="mb-2 text-sm font-semibold text-slate-700">Observaciones del especialista</h3>
+                  <textarea
+                    class="obs-especialista w-full resize-none rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 placeholder:text-slate-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400/20"
+                    rows="4"
+                    placeholder="Escribe aquí tus observaciones clínicas sobre esta sesión..."
+                  ></textarea>
+                </div>
+
+                <div class="detail-actions mt-4 flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
+                  <button type="button" class="btn-json btn-view-raw ${BTN_SECONDARY}" data-session-index="${index}">Ver datos completos</button>
+                  <button type="button" class="btn-copy-id ${BTN_SECONDARY}" data-id="${escapeHtml(session.session_id)}" title="Copiar ID de sesión">
+                    ${ICON_COPY}
+                    Copiar ID
+                  </button>
+                  <button type="button" class="btn-pdf-atleta ${BTN_SECONDARY}" title="Descargar PDF"
+                    data-session="${escapeHtml(btoa(unescape(encodeURIComponent(JSON.stringify({ session_id: session.session_id, timestamp: session.timestamp, data: session.data })))))}"
+                  >
+                    ${ICON_PDF}
+                    PDF
+                  </button>
+                </div>
+              </section>
+            </div>
+          </div>
+        </template>
+      </article>`;
+    }
+
     function renderCards(sessions: SportmindSession[]) {
       if (!cardsView) return;
-      cardsView.innerHTML = sessions
-        .map((session, index) => {
-          const d = session.data;
-          const em = getEmotionConfig(d.emotionalState);
-          const shootPost = getEmotionConfig(d.shootingPostEmotion);
-          const climbPost = getEmotionConfig(d.climbingPostEmotion);
-          const name = escapeHtml(formatName(d.playerName));
-          const initials = escapeHtml(getInitials(d.playerName));
-          const sport = escapeHtml(d.selectedSport || "Deporte");
-          const gender = escapeHtml(d.gender || "N/A");
-          const duration = formatDuration(d.sessionDurationSeconds);
-          const date = formatDateTime(session.timestamp);
-          const climbEasy =
-            typeof d.climbingTimeEasy === "number"
-              ? d.climbingTimeEasy.toFixed(1)
-              : "—";
-          const climbHard =
-            typeof d.climbingTimeHard === "number"
-              ? d.climbingTimeHard.toFixed(1)
-              : "—";
-          const shootingSummary =
-            typeof d.shootingScoreEasy === "number" ||
-            typeof d.shootingScoreHard === "number"
-              ? highlightChip(
-                  "Tiro",
-                  `${d.shootingScoreEasy ?? "—"} / ${d.shootingScoreHard ?? "—"} pts`,
-                )
-              : "";
-          const climbingSummary =
-            typeof d.climbingTimeEasy === "number" ||
-            typeof d.climbingTimeHard === "number"
-              ? highlightChip("Escalada", `${climbEasy} / ${climbHard} s`)
-              : "";
-          const hasShootingData =
-            [
-              d.shootingScoreEasy,
-              d.shootingScoreHard,
-              d.shootingRendimiento,
-              d.shootingRitmo,
-              d.shootingConfianza,
-            ].some((value) => typeof value === "number") ||
-            Boolean(d.shootingPostEmotion);
-          const hasClimbingData =
-            [
-              d.climbingTimeEasy,
-              d.climbingTimeHard,
-              d.climbingRendimiento,
-              d.climbingRitmo,
-              d.climbingConfianza,
-            ].some((value) => typeof value === "number") ||
-            Boolean(d.climbingPostEmotion);
 
-          const shootingSection = hasShootingData
-            ? `
-              <div class="metric-section rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
-                <div class="metric-section-header mb-3 flex items-center justify-between gap-2">
-                  <span class="metric-section-title text-[13px] font-bold text-blue-700">Evaluación de tiro</span>
-                  <span class="metric-post-badge rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 ring-1 ring-inset ring-blue-200">Post: ${shootPost.icon} ${shootPost.label}</span>
-                </div>
-                <div class="scores-row mb-3 grid grid-cols-2 gap-2">
-                  <div class="score-box rounded-xl border border-slate-200 bg-white p-2.5 text-center">
-                    <div class="score-label text-xs font-semibold text-slate-500">Fácil</div>
-                    <div class="score-value mt-0.5 text-[22px] font-extrabold tabular-nums text-emerald-600">${d.shootingScoreEasy ?? "—"}</div>
-                    <div class="score-unit text-[11px] text-slate-500">puntos</div>
-                  </div>
-                  <div class="score-box rounded-xl border border-slate-200 bg-white p-2.5 text-center">
-                    <div class="score-label text-xs font-semibold text-slate-500">Difícil</div>
-                    <div class="score-value mt-0.5 text-[22px] font-extrabold tabular-nums text-blue-600">${d.shootingScoreHard ?? "—"}</div>
-                    <div class="score-unit text-[11px] text-slate-500">puntos</div>
-                  </div>
-                </div>
-                ${renderMeter("Rendimiento", d.shootingRendimiento)}
-                ${renderMeter("Ritmo", d.shootingRitmo)}
-                ${renderMeter("Confianza", d.shootingConfianza)}
-              </div>`
-            : "";
+      const isDateSorted =
+        sortBy.value === "date-desc" || sortBy.value === "date-asc";
 
-          const climbingSection = hasClimbingData
-            ? `
-              <div class="metric-section rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
-                <div class="metric-section-header mb-3 flex items-center justify-between gap-2">
-                  <span class="metric-section-title text-[13px] font-bold text-amber-700">Muro / escalada</span>
-                  <span class="metric-post-badge rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">Post: ${climbPost.icon} ${climbPost.label}</span>
+      if (!isDateSorted) {
+        cardsView.innerHTML = sessions
+          .map((session, index) => buildCardHtml(session, index))
+          .join("");
+        attachCardListeners();
+        return;
+      }
+
+      // Agrupar sesiones por jornada manteniendo su índice original en currentFiltered
+      const groups: Array<{
+        key: string;
+        label: string;
+        isToday: boolean;
+        items: Array<{ session: SportmindSession; index: number }>;
+      }> = [];
+      const groupMap = new Map<string, number>();
+
+      sessions.forEach((session, index) => {
+        const meta = getSessionTimeMeta(session.timestamp);
+        let groupIdx = groupMap.get(meta.dateKey);
+        if (groupIdx === undefined) {
+          groupIdx = groups.length;
+          groupMap.set(meta.dateKey, groupIdx);
+          groups.push({
+            key: meta.dateKey,
+            label: meta.groupLabel,
+            isToday: meta.isToday,
+            items: [],
+          });
+        }
+        groups[groupIdx].items.push({ session, index });
+      });
+
+      const hasSearchQuery = searchInput.value.trim().length > 0;
+      const autoExpandPastDays =
+        hasSearchQuery ||
+        activeDateRange === "yesterday" ||
+        activeDateRange === "exact";
+
+      cardsView.innerHTML = groups
+        .map((group) => {
+          const countLabel =
+            group.items.length === 1
+              ? "1 sesión"
+              : `${group.items.length} sesiones`;
+          const cardsHtml = group.items
+            .map(({ session, index }) => buildCardHtml(session, index))
+            .join("");
+
+          if (group.isToday) {
+            const headerHtml = `
+              <div class="col-span-full mt-2 first:mt-0 flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-emerald-900">
+                <div class="flex items-center gap-2">
+                  <span class="size-2 rounded-full bg-emerald-500"></span>
+                  <h2 class="text-sm font-bold">${escapeHtml(group.label)}</h2>
                 </div>
-                <div class="scores-row mb-3 grid grid-cols-2 gap-2">
-                  <div class="score-box rounded-xl border border-slate-200 bg-white p-2.5 text-center">
-                    <div class="score-label text-xs font-semibold text-slate-500">T. fácil</div>
-                    <div class="score-value mt-0.5 text-[22px] font-extrabold tabular-nums text-amber-600">${climbEasy}</div>
-                    <div class="score-unit text-[11px] text-slate-500">segundos</div>
-                  </div>
-                  <div class="score-box rounded-xl border border-slate-200 bg-white p-2.5 text-center">
-                    <div class="score-label text-xs font-semibold text-slate-500">T. difícil</div>
-                    <div class="score-value mt-0.5 text-[22px] font-extrabold tabular-nums text-amber-700">${climbHard}</div>
-                    <div class="score-unit text-[11px] text-slate-500">segundos</div>
-                  </div>
-                </div>
-                ${renderMeter("Rendimiento", d.climbingRendimiento)}
-                ${renderMeter("Ritmo", d.climbingRitmo)}
-                ${renderMeter("Confianza", d.climbingConfianza)}
-              </div>`
-            : "";
+                <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-emerald-800">${countLabel}</span>
+              </div>
+            `;
+            return headerHtml + cardsHtml;
+          }
 
           return `
-          <article class="eval-card flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors hover:border-blue-200 sm:p-6">
-            <div class="card-header flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
-              <div class="athlete-info flex min-w-0 items-center gap-3">
-                <div class="athlete-avatar inline-flex size-12 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-base font-bold text-blue-700" aria-hidden="true">${initials}</div>
-                <div class="min-w-0">
-                  <h3 class="athlete-name truncate text-base font-extrabold text-slate-900">${name}</h3>
-                  <p class="athlete-meta mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500">
-                    <span class="badge-gender rounded-md bg-slate-100 px-2 py-0.5 font-semibold text-slate-600">${gender}</span>
-                    ${typeof d.playerAge === "number" && Number.isFinite(d.playerAge) ? `<span>${d.playerAge} años</span>` : ""}
-                    <span>${sport}</span>
-                    <span title="Duración de la sesión">Duración: ${duration}</span>
-                    <span class="tabular-nums">${date}</span>
-                    <span class="font-mono" title="ID de sesión">ID: ${escapeHtml(formatSessionId(session.session_id))}</span>
-                  </p>
+            <details class="col-span-full group mt-1 first:mt-0" ${autoExpandPastDays ? "open" : ""}>
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-2.5 text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-100/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 [&::-webkit-details-marker]:hidden">
+                <div class="flex items-center gap-2">
+                  <svg viewBox="0 0 20 20" fill="none" class="size-4 text-slate-400 transition-transform duration-200 group-open:rotate-90" aria-hidden="true">
+                    <path d="M7.5 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                  </svg>
+                  <h2 class="text-sm font-bold">${escapeHtml(group.label)}</h2>
                 </div>
+                <span class="rounded-full bg-slate-200/80 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-slate-700">${countLabel}</span>
+              </summary>
+              <div class="mt-4 grid grid-cols-1 gap-5 min-[1100px]:grid-cols-2">
+                ${cardsHtml}
               </div>
-              ${emotionBadge(em)}
-            </div>
-
-            <div class="session-highlights my-4 flex flex-wrap gap-2" aria-label="Resultados registrados">
-              ${shootingSummary}${climbingSummary}
-              ${!shootingSummary && !climbingSummary ? '<span class="session-highlight rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">Sin resultados cuantitativos registrados</span>' : ""}
-            </div>
-
-            <div class="mt-auto">
-              <button type="button" class="btn-view-details inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 text-[13px] font-semibold text-blue-700 transition-colors hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2" data-session-index="${index}" aria-haspopup="dialog">
-                Ver informe detallado
-                ${ICON_CHEVRON}
-              </button>
-            </div>
-
-            <template id="session-detail-${index}">
-              <div class="card-details-content">
-                <div class="detail-layout grid items-start gap-5 min-[860px]:grid-cols-[minmax(260px,0.8fr)_minmax(0,1.7fr)]">
-                  <aside class="analysis-column flex min-w-0 flex-col gap-3.5 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5" aria-label="Análisis automatizado">
-                    <h3 class="analysis-heading text-[15px] font-extrabold text-slate-900">Análisis de apoyo</h3>
-                    <p class="analysis-hint -mt-1.5 text-xs leading-relaxed text-slate-500">La predicción complementa la lectura profesional y no constituye un diagnóstico.</p>
-                    <div class="recommendation-chip inline-flex w-fit items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-1.5 text-[13px] font-semibold text-blue-700">
-                      Recomendación registrada: <strong class="tabular-nums">${d.recomendacionFinal ?? "-"} / 10</strong>
-                    </div>
-                    <button type="button" class="btn-ai btn-predict-ia inline-flex h-10 w-fit cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-[13px] font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70" data-session-index="${index}">
-                      ${ICON_SPARK}
-                      Analizar sesión
-                    </button>
-                    <div id="ia-result-${index}" class="${IA_PANEL_BASE} ${IA_PANEL_TONE.idle}">
-                      ${iaMessage("Resultado del análisis", 'Iniciando análisis automatizado…')}
-                    </div>
-                  </aside>
-
-                  <section class="detail-column min-w-0" aria-label="Resultados de la sesión">
-                    <div class="metrics-grid grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      ${shootingSection}
-                      ${climbingSection}
-                      ${!hasShootingData && !hasClimbingData ? '<p class="details-no-data text-sm text-slate-500 sm:col-span-2">No hay métricas adicionales registradas para esta sesión.</p>' : ""}
-                    </div>
-
-                    <!-- Observaciones del especialista -->
-                    <div class="mt-4 rounded-xl border border-slate-200 bg-white p-4">
-                      <h3 class="mb-2 text-sm font-semibold text-slate-700">Observaciones del especialista</h3>
-                      <textarea
-                        class="obs-especialista w-full resize-none rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 placeholder:text-slate-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400/20"
-                        rows="4"
-                        placeholder="Escribe aquí tus observaciones clínicas sobre esta sesión..."
-                      ></textarea>
-                    </div>
-
-                    <div class="detail-actions mt-4 flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
-                      <button type="button" class="btn-json btn-view-raw ${BTN_SECONDARY}" data-session-index="${index}">Ver datos completos</button>
-                      <button type="button" class="btn-copy-id ${BTN_SECONDARY}" data-id="${escapeHtml(session.session_id)}" title="Copiar ID de sesión">
-                        ${ICON_COPY}
-                        Copiar ID
-                      </button>
-                      <button type="button" class="btn-pdf-atleta ${BTN_SECONDARY}" title="Descargar PDF"
-                        data-session="${escapeHtml(btoa(unescape(encodeURIComponent(JSON.stringify({ session_id: session.session_id, timestamp: session.timestamp, data: session.data })))))}"
-                      >
-                        ${ICON_PDF}
-                        PDF
-                      </button>
-                    </div>
-                  </section>
-                </div>
-              </div>
-            </template>
-          </article>`;
+            </details>
+          `;
         })
         .join("");
+
       attachCardListeners();
     }
 
@@ -1649,6 +1931,34 @@ import Layout from "../layouts/Layout.astro";
     filterEmotion?.addEventListener("change", applyFilters);
     sortBy?.addEventListener("change", applyFilters);
 
+    dateFilterPills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        const range = (pill.dataset.dateFilter || "all") as typeof activeDateRange;
+        if (filterDateExact) filterDateExact.value = "";
+        if (btnClearDate) btnClearDate.style.display = "none";
+        setActiveDatePill(range);
+        applyFilters();
+      });
+    });
+
+    filterDateExact?.addEventListener("change", () => {
+      if (filterDateExact.value) {
+        setActiveDatePill("exact");
+        if (btnClearDate) btnClearDate.style.display = "inline-flex";
+      } else {
+        setActiveDatePill("all");
+        if (btnClearDate) btnClearDate.style.display = "none";
+      }
+      applyFilters();
+    });
+
+    btnClearDate?.addEventListener("click", () => {
+      if (filterDateExact) filterDateExact.value = "";
+      btnClearDate.style.display = "none";
+      setActiveDatePill("all");
+      applyFilters();
+    });
+
     btnClearSearch?.addEventListener("click", () => {
       searchInput.value = "";
       applyFilters();
@@ -1661,6 +1971,9 @@ import Layout from "../layouts/Layout.astro";
         filterSport.value = "all";
         filterEmotion.value = "all";
         sortBy.value = "date-desc";
+        if (filterDateExact) filterDateExact.value = "";
+        if (btnClearDate) btnClearDate.style.display = "none";
+        setActiveDatePill("all");
         applyFilters();
       });
 
